@@ -1,0 +1,13 @@
+project_name: my-aws-app
+provider: aws
+service:
+  name: web-server-ec2
+  image: ami-0c7217cdde317cfec
+  port: 80
+  region: us-east-1
+  instance_type: t2.micro
+  key_name: my-ec2-keypair
+  allowed_ports:
+    - 22
+    - 80
+    - 443
