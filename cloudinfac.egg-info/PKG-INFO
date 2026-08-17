@@ -1,0 +1,160 @@
+Metadata-Version: 2.4
+Name: cloudinfac
+Version: 0.1.0
+Summary: Declarative Infrastructure-as-Code (IaC) CLI Engine
+Author-email: Apoorv Bansal <apoorv.bansal37@gmail.com>
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: typer[all]>=0.9.0
+Requires-Dist: pydantic>=2.4.0
+Requires-Dist: pydantic-settings>=2.0.0
+Requires-Dist: pyyaml>=6.0.1
+Requires-Dist: python-terraform>=0.10.1
+
+# CloudInfaC
+
+**CloudInfaC** is a declarative Infrastructure-as-Code (IaC) CLI engine written in Python. It allows developers to define cloud and local infrastructure using simple YAML configuration files and automatically provisions or tears down resources using Terraform.
+
+---
+
+## Key Features
+
+- **Declarative Configuration**: Define infrastructure requirements in readable YAML files (`cloudinfac.yaml`).
+- **Pydantic Validation**: Strong data typing and schema validation for project configurations.
+- **Multi-Provider Support**: Seamlessly route deployments to different providers:
+  - **Local Docker**: Provision and manage local Docker containers.
+  - **AWS EC2**: Spin up and configure AWS Virtual Machines.
+- **Terraform Engine Core**: Wrapper around Terraform execution (`init`, `apply`, `destroy`) managing state and template variables dynamically.
+- **Typer CLI**: Command-line interface with intuitive commands (`init`, `deploy`, `destroy`).
+
+---
+
+## Project Structure
+
+```text
+cloudInfac/
+├── cli/
+│   └── parser.py            # Typer CLI commands (init, deploy, destroy)
+├── cloud/
+│   └── terraform_engine.py  # Python-Terraform integration wrapper
+├── models/
+│   └── config.py            # Pydantic configuration schemas & loaders
+├── templates/
+│   ├── aws/
+│   │   └── main.tf          # Terraform template for AWS EC2 instances
+│   └── docker/
+│       └── main.tf          # Terraform template for Docker containers
+├── cloudinfac.yaml          # Sample configuration for Docker deployment
+├── cloudinfac-aws.yaml      # Sample configuration for AWS deployment
+├── main.py                  # Project entry point
+└── requirements.txt         # Project dependencies
+```
+
+---
+
+## Prerequisites
+
+- **Python**: 3.10+
+- **Terraform**: Installed and added to system PATH (or local binary in working directory).
+- **Docker Desktop** (for Docker deployments).
+- **AWS CLI / Credentials** (configured for AWS deployments).
+
+---
+
+## Installation & Setup
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/apoorvbansal37/CloudInfaC.git
+   cd CloudInfaC
+   ```
+
+2. **Create and activate a virtual environment:**
+   ```bash
+   python -m venv .venv
+   # On Windows PowerShell:
+   .\.venv\Scripts\Activate.ps1
+   # On Linux/macOS:
+   source .venv/bin/activate
+   ```
+
+3. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+---
+
+## Usage
+
+### 1. Initialize Configuration
+Generate a default `cloudinfac.yaml` file:
+```bash
+python main.py init
+```
+
+### 2. Preview Execution Plan (Dry-Run)
+Preview changes before deploying:
+```bash
+python main.py plan
+python main.py plan cloudinfac-aws.yaml
+```
+
+### 3. Deploy Infrastructure
+Deploy resources using a configuration file (defaults to `cloudinfac.yaml` if omitted):
+```bash
+# Deploy Docker container (default config)
+python main.py deploy
+
+# Deploy AWS infrastructure
+python main.py deploy cloudinfac-aws.yaml
+```
+
+### 4. Check Resource Status & Outputs
+Query active infrastructure status and exported resource attributes (container IDs, IP addresses, ports):
+```bash
+python main.py status
+python main.py status cloudinfac-aws.yaml
+```
+
+### 5. Destroy Infrastructure
+Tear down deployed infrastructure:
+```bash
+# Destroy Docker container
+python main.py destroy
+
+# Destroy AWS infrastructure
+python main.py destroy cloudinfac-aws.yaml
+```
+
+---
+
+## Configuration File Examples
+
+### Docker Configuration (`cloudinfac.yaml`)
+```yaml
+project_name: my-cloud-app
+provider: docker
+service:
+  name: web-service
+  image: nginx:alpine
+  port: 8080
+```
+
+### AWS EC2 Configuration (`cloudinfac-aws.yaml`)
+```yaml
+project_name: my-aws-app
+provider: aws
+service:
+  name: web-server-ec2
+  image: ami-0c7217cdde317cfec
+  port: 80
+  region: us-east-1
+  instance_type: t2.micro
+```
+
+---
+
+## License
+
+This project is licensed under the MIT License.
